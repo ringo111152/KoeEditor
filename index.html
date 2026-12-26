@@ -67,7 +67,7 @@ dialog label{display:block;margin:8px 0}
 <details><summary>編集</summary><div><button id="undo">元に戻す</button><button id="redo">やり直す</button><button id="split">再生位置で分割</button><button id="del">削除</button><button id="pack">字幕を順に詰める</button><button id="copy">字幕をまとめてコピー</button></div></details>
 <details><summary>表示</summary><div><button data-z="20">タイムラインを拡大</button><button data-z="-20">タイムラインを縮小</button><button id="thm">ライト／ダーク切り替え</button></div></details>
 <details><summary>ツール</summary><div><button id="cog">設定</button><button id="kmenu">キーボードショートカット</button></div></details>
-<details><summary>ヘルプ</summary><div><button id="help">使い方</button><a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">公式サイト（使い方の案内）</a><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX公式サイト・利用規約</a></div></details>
+<details><summary>ヘルプ</summary><div><button id="help">使い方</button><a href="https://sites.google.com/view/koeeditor/%E5%BD%93%E3%83%84%E3%83%BC%E3%83%AB%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84" target="_blank" rel="noopener">当ツール利用規約</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSekK3-DUVZH1M6lAIO8wPi0cDemJr4RFLzUUimgvXbrJLNMhQ/viewform" target="_blank" rel="noopener">ご意見・ご報告フォーム</a><a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">公式サイト（使い方の案内）</a><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX公式サイト・利用規約</a></div></details>
 <span id="st" role="status"></span><button id="conn">VOICEVOXを確認中…</button>
 </nav>
 <input hidden id="fv" type="file" accept="video/*,image/*" multiple><input hidden id="fa" type="file" accept="audio/*"><input hidden id="fw" type="file" accept="audio/*,.wav" multiple><input hidden id="fse" type="file" accept="audio/*" multiple><input hidden id="popen" type="file" accept=".zvproj">
@@ -77,12 +77,13 @@ dialog label{display:block;margin:8px 0}
 <div class="bar"><select id="who" aria-label="キャラクター"></select><textarea id="script" rows="1" placeholder="ここにセリフを入力（Enterで追加、複数行の貼り付けも可）"></textarea><button id="add">追加</button></div>
 <dialog id="dlg"></dialog>
 <dialog id="start"><h2>プロジェクトを作成</h2>
+<p class="notice">KoeEditorを利用した時点で、<a href="https://sites.google.com/view/koeeditor/%E5%BD%93%E3%83%84%E3%83%BC%E3%83%AB%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84" target="_blank" rel="noopener">当ツール利用規約</a>に同意したものとみなします。ご利用の前に必ずお読みください。</p>
 <div class="cards"><button data-s="1280,720"><i style="width:96px;height:54px"></i>横長 16:9<small>1280×720</small></button><button data-s="720,1280"><i style="width:54px;height:96px"></i>ショート 9:16<small>720×1280</small></button><button data-s="custom"><i style="width:70px;height:70px;border-style:dashed"></i>カスタム<small>下の数値で作成</small></button></div>
 <label>カスタム　幅 <input id="cw" type="number" value="1080" min="128" max="3840"> 高さ <input id="ch" type="number" value="1080" min="128" max="3840"></label>
 <label id="keepl"><input id="keep" type="checkbox" checked> 今ある字幕を引き継ぐ</label>
 <p>映像・BGM・音声は引き継がれません。必要なら先に保存してください。</p>
 <button data-c="popen">保存したプロジェクトを開く</button> <button id="cancel">キャンセル</button>
-<p class="notice">VOICEVOXを利用する前に、<b>VOICEVOXのソフトウェア利用規約</b>と、<b>使用する各キャラクターの利用規約</b>を必ず確認してください。<br><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/</a></p><p>使い方などの公式サイト：<a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">https://sites.google.com/view/koeeditor</a></p></dialog>
+<p class="notice">VOICEVOXを利用する前に、<b>VOICEVOXのソフトウェア利用規約</b>と、<b>使用する各キャラクターの利用規約</b>を必ず確認してください。<br><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/</a></p><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSekK3-DUVZH1M6lAIO8wPi0cDemJr4RFLzUUimgvXbrJLNMhQ/viewform" target="_blank" rel="noopener">ご意見・ご報告フォーム</a></p><p>使い方などの公式サイト：<a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">https://sites.google.com/view/koeeditor</a></p></dialog>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const ac=new AudioContext(),master=ac.createGain(),rec=ac.createMediaStreamDestination();
@@ -426,7 +427,7 @@ $('head').onpointerdown=$('ruler').onpointerdown=e=>{
 };
 // ショートカット：[id, 表示名, 標準キー, 処理]　ModはWindowsのCtrl／Macの⌘
 const move=d=>{stop();t=Math.max(0,t+d)},zoomBy=d=>{px=Math.min(200,Math.max(10,px+d));$('zoom').value=px;draw()};
-let clipboard=null,hist=[],redo=[],amend=false,held=false;
+let savedSig='',clipboard=null,hist=[],redo=[],amend=false,held=false;
 const sig=l=>JSON.stringify(l.map(plain));
 function record(){
  const top=hist.at(-1);
@@ -517,7 +518,7 @@ $('psave').onclick=()=>{
  const list=clips.map(c=>{const o=plain(c);if(c.file){if(!ids.has(c.file)){ids.set(c.file,files.length);files.push(c.file)}o.f=ids.get(c.file)}return o});
  const fonts=[...fontFiles].map(([n,f])=>[n,files.push(f)-1]);
  const json=new TextEncoder().encode(JSON.stringify({fonts,size:[W,H],clips:list,cfg,presets,files:files.map(f=>({name:f.name,type:f.type,size:f.size}))}));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['ZVP1',new Uint32Array([json.length]),json,...files]));a.download='project.zvproj';a.click();say('プロジェクトを保存しました');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['ZVP1',new Uint32Array([json.length]),json,...files]));a.download='project.zvproj';a.click();savedSig=sig(clips);say('プロジェクトを保存しました');
 };
 $('popen').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;stop();say('プロジェクトを読み込み中…');
@@ -531,7 +532,7 @@ $('popen').onchange=async e=>{
    if(i!=null){c.file=files[i];if(media(c))c.el=await loadEl(c.file,c.type);else c.buf=await dec(c.file)}
    list.push(c);
   }
-  clips=list;hist=[];redo=[];cfg=d.cfg;presets=d.presets;sel=null;t=0;setSize(...(d.size||[1280,720]));theme();fillWho();$('start').close();show();save();say('プロジェクトを読み込みました');
+  clips=list;savedSig=sig(list);hist=[];redo=[];cfg=d.cfg;presets=d.presets;sel=null;t=0;setSize(...(d.size||[1280,720]));theme();fillWho();$('start').close();show();save();say('プロジェクトを読み込みました');
  }catch(x){say('このファイルは開けません。.zvproj ファイルを選んでください')}
 };
 $('cog').onclick=()=>{
@@ -612,7 +613,7 @@ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{delete $('fv').d
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{px=Math.min(200,Math.max(10,px+ +b.dataset.z));$('zoom').value=px;draw()});
 document.addEventListener('click',e=>document.querySelectorAll('nav details').forEach(d=>{if(!d.contains(e.target)||e.target.tagName=='BUTTON')d.open=false}),true);
 $('thm').onclick=()=>{cfg.theme=cfg.theme=='dark'?'light':'dark';theme();save()};
-$('help').onclick=()=>{$('dlg').innerHTML='<form method="dialog"><h3>使い方</h3><ol><li>下の欄にセリフを入力して追加</li><li>VOICEVOXを起動しておくと、読み上げ音声が自動で付きます</li><li>プレビューやタイムラインでドラッグして調整</li><li>書き出し</li></ol><button>閉じる</button></form><p class="notice">VOICEVOXを利用する前に、<b>VOICEVOXのソフトウェア利用規約</b>と、<b>使用する各キャラクターの利用規約</b>を必ず確認してください。<br><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/</a></p><p>使い方などの公式サイト：<a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">https://sites.google.com/view/koeeditor</a></p>';$('dlg').onclose=null;$('dlg').showModal()};
+$('help').onclick=()=>{$('dlg').innerHTML='<form method="dialog"><h3>使い方</h3><ol><li>下の欄にセリフを入力して追加</li><li>VOICEVOXを起動しておくと、読み上げ音声が自動で付きます</li><li>プレビューやタイムラインでドラッグして調整</li><li>書き出し</li></ol><button>閉じる</button></form><p class="notice">KoeEditorを利用した時点で、<a href="https://sites.google.com/view/koeeditor/%E5%BD%93%E3%83%84%E3%83%BC%E3%83%AB%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84" target="_blank" rel="noopener">当ツール利用規約</a>に同意したものとみなします。ご利用の前に必ずお読みください。</p><p class="notice">VOICEVOXを利用する前に、<b>VOICEVOXのソフトウェア利用規約</b>と、<b>使用する各キャラクターの利用規約</b>を必ず確認してください。<br><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/</a></p><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSekK3-DUVZH1M6lAIO8wPi0cDemJr4RFLzUUimgvXbrJLNMhQ/viewform" target="_blank" rel="noopener">ご意見・ご報告フォーム</a></p><p>使い方などの公式サイト：<a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">https://sites.google.com/view/koeeditor</a></p>';$('dlg').onclose=null;$('dlg').showModal()};
 $('script').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('add').click()}};
 $('conn').onclick=()=>connect(true);
 fontDb(s=>s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){addFont(c.key,c.value).catch(()=>{});c.continue()}});
@@ -623,6 +624,8 @@ if(location.protocol.startsWith('http')){
  const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.append(l);
 }
 $('kmenu').onclick=openKeys;$('undo').onclick=()=>travel(true);$('redo').onclick=()=>travel(false);
+// 未保存の内容があるときは、閉じる・再読み込みの前に確認を出す
+addEventListener('beforeunload',e=>{if(clips.length&&sig(clips)!==savedSig){e.preventDefault();e.returnValue='保存していないデータは消えます'}});
 show();frame();openStart(true);connect();
 </script>
 </html>
