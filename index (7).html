@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&family=M+PLUS+Rounded+1c:wght@700&family=Dela+Gothic+One&family=Yusei+Magic&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="icon" href="https://i.ibb.co/jZqnyGvw/image.png"><link rel="apple-touch-icon" href="https://i.ibb.co/jZqnyGvw/image.png"><meta name="apple-mobile-web-app-title" content="KoeEditor"><meta name="theme-color" content="#2b2c31">
+<title>KoeEditor</title>
+<style>
+:root{color-scheme:dark;--bg:#1e1f23;--fg:#eee;--panel:#2b2c31;--ctl:#3a3b42;--line:#55575f}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f6;--fg:#222;--panel:#e3e4e9;--ctl:#fff;--line:#b5b7c0}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:13px/1.5 "Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--ctl);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #e8b04f}
+nav,.bar{display:flex;gap:4px;align-items:center;padding:3px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav b{margin-right:8px}
+nav details{position:relative}
+nav summary{list-style:none;cursor:pointer;padding:2px 10px;border-radius:4px}
+nav summary:hover,nav details[open] summary{background:var(--ctl)}
+nav details div{position:absolute;z-index:20;top:100%;left:0;min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px}
+nav div button{display:block;width:100%;text-align:left;background:none;border:0}
+nav div button:hover{background:#3b6fd8;color:#fff}
+#st{margin-left:auto}
+main{flex:1;min-height:160px;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr)}
+canvas{touch-action:none;width:100%;height:100%;min-height:0;object-fit:contain;background:#111}
+aside{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:6px 10px}
+summary{cursor:pointer;font-weight:bold;padding:4px 0}
+aside label{display:grid;grid-template-columns:100px 1fr 64px;gap:6px;align-items:center;margin-bottom:5px}
+aside label>:nth-child(1){grid-column:2/4}
+aside label>input[type=range]{grid-column:2;padding:0}
+aside label>input[type=range]+input{grid-column:3;width:64px}
+aside input,aside select,aside textarea{min-width:0}
+#tl{height:250px;overflow:auto;border-top:1px solid var(--line);user-select:none}
+#in{position:relative;min-width:100%}
+#ruler{height:22px;cursor:pointer;background:var(--panel)}
+#ruler span{position:absolute;font-size:11px;border-left:1px solid var(--line);padding-left:3px}
+a{color:#6ea8ff;overflow-wrap:anywhere}
+nav div a{display:block;padding:3px 8px}
+.notice{border:1px solid #e8b04f;border-radius:6px;padding:8px}
+.pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.pre button{background:#777b86;padding:10px 4px}
+.pre span{display:block;font-weight:bold;font-size:26px;paint-order:stroke fill}
+.track{position:relative;height:36px;border-bottom:1px solid var(--line)}
+.track>small{position:sticky;left:0;z-index:2;display:flex;justify-content:space-between;align-items:center;width:96px;height:35px;padding:0 6px;background:var(--panel);pointer-events:none}
+.track>small button{pointer-events:auto;width:24px;height:24px;padding:0;line-height:1;font-size:16px}
+.clip{position:absolute;top:3px;height:30px;overflow:hidden;white-space:nowrap;padding:4px 8px;border-radius:3px;color:#111;cursor:grab;touch-action:none}
+.clip.sel{outline:2px solid #fff;box-shadow:0 0 0 4px #3b6fd8}
+.clip i{position:absolute;right:0;top:0;bottom:0;width:8px;background:#0005;cursor:ew-resize}
+#head{position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;z-index:1;cursor:ew-resize;touch-action:none}
+#head::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:#ff4d4d}
+#head::after{content:"";position:absolute;left:0;top:0;border:6px solid transparent;border-top:10px solid #ff4d4d}
+#ruler{touch-action:none}
+.track .tr{position:absolute;top:7px;z-index:2;width:22px;height:22px;padding:0;line-height:1}
+.track .tr.on{background:#3b6fd8;color:#fff}
+#script{flex:1;resize:none}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;width:min(560px,94vw)}
+dialog label{display:block;margin:8px 0}
+.cards{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.cards button{display:grid;justify-items:center;gap:8px;padding:12px;min-width:130px}
+.cards i{display:block;border:2px solid;border-radius:4px}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:40vh auto}body{height:auto}}
+</style>
+<nav>
+<b>KoeEditor</b>
+<details><summary>ファイル</summary><div>
+<button id="new">新規プロジェクト</button><button data-c="popen">プロジェクトを開く</button><button id="psave">プロジェクトを保存</button><button data-c="fv">動画・画像を追加</button><button data-c="fa">BGMを追加</button><button data-c="fse">効果音を追加</button><button data-c="fw">VOICEVOXの音声を読み込む</button><button id="exp">動画を書き出す</button></div></details>
+<details><summary>編集</summary><div><button id="undo">元に戻す</button><button id="redo">やり直す</button><button id="split">再生位置で分割</button><button id="del">削除</button><button id="pack">字幕を順に詰める</button><button id="copy">字幕をまとめてコピー</button></div></details>
+<details><summary>表示</summary><div><button data-z="20">タイムラインを拡大</button><button data-z="-20">タイムラインを縮小</button><button id="thm">ライト／ダーク切り替え</button></div></details>
+<details><summary>ツール</summary><div><button id="cog">設定</button><button id="kmenu">キーボードショートカット</button></div></details>
+<details><summary>ヘルプ</summary><div><button id="help">使い方</button><a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">公式サイト（使い方の案内）</a><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX公式サイト・利用規約</a></div></details>
+<span id="st" role="status"></span><button id="conn">VOICEVOXを確認中…</button>
+</nav>
+<input hidden id="fv" type="file" accept="video/*,image/*" multiple><input hidden id="fa" type="file" accept="audio/*"><input hidden id="fw" type="file" accept="audio/*,.wav" multiple><input hidden id="fse" type="file" accept="audio/*" multiple><input hidden id="popen" type="file" accept=".zvproj">
+<main><canvas id="cv" width="1280" height="720"></canvas><aside id="props"></aside></main>
+<div class="bar"><button id="top">⏮ 先頭</button><button id="play">再生</button><button data-c="split">✂ 分割</button><button data-c="del">🗑 削除</button><span id="time"></span><label>拡大 <input id="zoom" type="range" min="10" max="200" value="50"></label></div>
+<div id="tl"><div id="in"><div id="ruler"></div><div id="tracks"></div><div id="head"></div></div></div>
+<div class="bar"><select id="who" aria-label="キャラクター"></select><textarea id="script" rows="1" placeholder="ここにセリフを入力（Enterで追加、複数行の貼り付けも可）"></textarea><button id="add">追加</button></div>
+<dialog id="dlg"></dialog>
+<dialog id="start"><h2>プロジェクトを作成</h2>
+<div class="cards"><button data-s="1280,720"><i style="width:96px;height:54px"></i>横長 16:9<small>1280×720</small></button><button data-s="720,1280"><i style="width:54px;height:96px"></i>ショート 9:16<small>720×1280</small></button><button data-s="custom"><i style="width:70px;height:70px;border-style:dashed"></i>カスタム<small>下の数値で作成</small></button></div>
+<label>カスタム　幅 <input id="cw" type="number" value="1080" min="128" max="3840"> 高さ <input id="ch" type="number" value="1080" min="128" max="3840"></label>
+<label id="keepl"><input id="keep" type="checkbox" checked> 今ある字幕を引き継ぐ</label>
+<p>映像・BGM・音声は引き継がれません。必要なら先に保存してください。</p>
+<button data-c="popen">保存したプロジェクトを開く</button> <button id="cancel">キャンセル</button>
+<p class="notice">VOICEVOXを利用する前に、<b>VOICEVOXのソフトウェア利用規約</b>と、<b>使用する各キャラクターの利用規約</b>を必ず確認してください。<br><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/</a></p><p>使い方などの公式サイト：<a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">https://sites.google.com/view/koeeditor</a></p></dialog>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const ac=new AudioContext(),master=ac.createGain(),rec=ac.createMediaStreamDestination();
+master.connect(ac.destination);master.connect(rec);
+const LAB=96;let W=1280,H=720,clips=[],sel=null,t=0,playing=false,t0=0,nodes=[],px=50,recorder=null;
+const say=s=>$('st').textContent=s,end=()=>Math.max(0,...clips.map(c=>c.start+c.dur));
+
+const FONTS=['sans-serif','serif','Noto Sans JP','M PLUS Rounded 1c','Dela Gothic One','Yusei Magic','DotGothic16','Meiryo','Yu Mincho'];
+let cfg={theme:'dark',font:'Noto Sans JP',size:48,names:false,chars:[['ずんだもん','#8fcf3c'],['四国めたん','#e0669a'],['春日部つむぎ','#f0a830'],['雨晴はう','#4aa8d8'],['冥鳴ひまり','#8a6cc8'],['九州そら','#5a78c8']]},presets=[];
+const DECOS=[['袋文字','fukuro'],['二重袋文字','double'],['文字枠（背景）','box'],['黒ふち','fuchi'],['影付き','shadow'],['ネオン','neon'],['装飾なし','plain']];
+const STYLE=['edge','deco','char','font','size','x','y','color','box','fi','fo'];
+const subDef=()=>({type:'sub',edge:'#0a3157',deco:'fukuro',text:'',start:0,dur:3,vol:1,char:'',font:cfg.font,size:cfg.size,x:50,y:95,color:'#ffffff',box:.9,fi:0,fo:0});
+const media=c=>c.type=='video'||c.type=='image';
+const plain=({el,buf,file,rect,...o})=>o;
+const API='http://127.0.0.1:50021';
+let speakers=[],queue=Promise.resolve();
+const vkey=c=>[c.text,c.char,c.style??'',c.speed??1].join('|');
+const styleId=c=>{const y=speakers.find(a=>a.name==c.char)?.styles;return y&&(y.find(a=>String(a.id)===String(c.style))||y.find(a=>a.name=='ノーマル')||y[0]).id};
+const needs=c=>c.type=='sub'&&!c.nv&&!!c.char&&!!c.text.trim()&&(!c.buf||(!!c.key&&c.key!=vkey(c)));
+function sync(){
+ clips.filter(needs).forEach(c=>queue=queue.then(async()=>{
+  const id=styleId(c),k=vkey(c);
+  if(!clips.includes(c)||!needs(c)||id==null)return;
+  delete c.buf;delete c.file;say('音声を生成中: '+c.text);
+  try{
+   const q=await fetch(`${API}/audio_query?text=${encodeURIComponent(c.text)}&speaker=${id}`,{method:'POST'});
+   if(!q.ok)throw 0;
+   const body=await q.json();body.speedScale=Math.min(2,Math.max(.5,c.speed||1));
+   const r=await fetch(`${API}/synthesis?speaker=${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   if(!r.ok)throw 0;
+   const file=new File([await r.blob()],'voice.wav',{type:'audio/wav'}),buf=await dec(file);
+   if(!clips.includes(c)||vkey(c)!=k)return;
+   // 長さの変化分だけ、後ろの字幕をずらす
+   const oldEnd=c.start+c.dur,diff=buf.duration+.2-c.dur;
+   clips.forEach(x=>{if(x!=c&&x.type=='sub'&&x.start>=oldEnd-.01)x.start+=diff});
+   amend=true;Object.assign(c,{file,buf,key:k,said:c.text,dur:c.dur+diff});
+   say('音声を生成しました');draw();persist();
+  }catch(e){say('音声を生成できませんでした。VOICEVOXの状態を確認してください')}
+ }));
+}
+async function connect(guide){
+ try{
+  const r=await fetch(API+'/speakers');if(!r.ok)throw 0;
+  speakers=await r.json();
+  const colors=['#d98c5f','#7fb8a4','#b48ead','#c9b458','#8fa8d8','#d87f8f'];
+  speakers.forEach(a=>{if(!cfg.chars.some(x=>x[0]==a.name))cfg.chars.push([a.name,colors[cfg.chars.length%6]])});
+  $('conn').textContent='🟢 VOICEVOX接続中';fillWho();save();show();
+ }catch(e){
+  speakers=[];$('conn').textContent='🔴 VOICEVOX未接続（再接続）';
+  if(guide){$('dlg').innerHTML=`<form method="dialog"><h3>VOICEVOXに接続できません</h3><ol><li>VOICEVOXを起動してください</li><li><a href="${API}/setting" target="_blank" style="color:inherit">${API}/setting</a> を開き、Allow Originにこのページのオリジン（${location.origin}）を追加して保存し、VOICEVOXを再起動してください</li><li>ローカルネットワークへのアクセス許可が出たら「許可」を押してください</li></ol><button>閉じる</button></form>`;$('dlg').onclose=null;if(!$('dlg').open)$('dlg').showModal()}
+ }
+}
+const save=()=>{persist();sync()};
+const persist=()=>{try{localStorage.setItem('subs',JSON.stringify(clips.filter(c=>c.type=='sub').map(plain)));localStorage.setItem('cfg',JSON.stringify({cfg,presets}))}catch(e){}};
+const theme=()=>document.documentElement.dataset.theme=cfg.theme;
+const fillWho=()=>{const v=$('who').options.length?$('who').value:cfg.chars[0]?.[0];$('who').replaceChildren(new Option('キャラなし',''),...cfg.chars.map(a=>new Option(a[0])));$('who').value=v};
+const dec=async f=>ac.decodeAudioData(await f.arrayBuffer());
+const els=new Map(),fontFiles=new Map();
+async function addFont(name,file){
+ const face=new FontFace(name,await file.arrayBuffer());await face.load();document.fonts.add(face);
+ fontFiles.set(name,file);if(!FONTS.includes(name))FONTS.push(name);
+}
+const fontDb=fn=>{try{const r=indexedDB.open('fonts',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>fn(r.result.transaction('f','readwrite').objectStore('f'))}catch(e){}};
+function loadEl(f,type){
+ if(!els.has(f))els.set(f,new Promise((ok,ng)=>{
+  const el=document.createElement(type=='video'?'video':'img');
+  el[type=='video'?'onloadedmetadata':'onload']=()=>{if(type=='video')ac.createMediaElementSource(el).connect(master);ok(el)};
+  el.onerror=ng;el.src=URL.createObjectURL(f);
+ }));
+ return els.get(f);
+}
+const subsInOrder=()=>clips.filter(c=>c.type=='sub').sort((a,b)=>a.start-b.start);
+
+function draw(){
+ const len=Math.max(end()+10,30);
+ $('in').style.width=LAB+len*px+'px';
+ const step=px<30?10:px<80?5:1;
+ $('ruler').replaceChildren(...Array.from({length:Math.ceil(len/step)},(_,i)=>{const s=document.createElement('span');s.style.left=LAB+i*step*px+'px';s.textContent=i*step+'秒';return s}));
+ $('tracks').replaceChildren(...[['映像',['video','image'],'#8fb1e6'],['PiP',['video','image'],'#7fd0c8'],['字幕',['sub'],'#e8b04f'],['読み上げ',['voice'],'#9ccc7c'],['効果音',['se'],'#e98b6a'],['BGM',['bgm'],'#c9a0d6']].map(([name,types,color])=>{
+  const row=document.createElement('div');row.className='track';row.innerHTML=`<small>${name}${name=='読み上げ'?'':`<button title="${name}を追加" aria-label="${name}を追加">＋</button>`}</small>`;
+  const plus=row.querySelector('button');if(plus)plus.onclick=()=>insert(name);
+  if(name=='映像'||name=='PiP'){
+   const more=document.createElement('button');more.textContent='▾';more.title=name+'の追加メニュー';more.setAttribute('aria-label',more.title);
+   more.onclick=()=>openFill(name=='PiP');row.querySelector('small').append(more);
+  }
+  const list=name=='読み上げ'?clips.filter(c=>(c.type=='sub'&&c.buf)||c.type=='voice'):clips.filter(c=>types.includes(c.type)&&(!media(c)||!!c.pip==(name=='PiP')));
+  list.forEach(c=>{
+   const d=document.createElement('div');d.className='clip'+(c==sel?' sel':'');
+   d.textContent=(name=='読み上げ'&&c.type=='sub'&&c.said!=c.text?'⚠要再書き出し ':'')+(c.text??c.name);
+   d.style.cssText=`left:${LAB+c.start*px}px;width:${(name=='読み上げ'&&c.type=='sub'?c.buf.duration:c.dur)*px}px;background:${c.type=='sub'&&cfg.chars.find(a=>a[0]==c.char)?.[1]||color}`;
+   const h=document.createElement('i');d.append(h);
+   d.onpointerdown=e=>drag(e,c,e.target==h);
+   row.append(d);
+  });
+  if(name=='映像')list.filter(prevOf).forEach(b=>{
+   const n=document.createElement('button');n.className='tr'+(b.tr?' on':'');n.textContent='⇄';n.title='切り替えアニメーション';n.setAttribute('aria-label',n.title);
+   n.style.left=LAB+b.start*px-11+'px';n.onclick=()=>openTr(b);row.append(n);
+  });
+  return row;
+ }));
+}
+function drag(e,c,resize){
+ stop();sel=c;show();
+ const x=e.clientX,s=c.start,d=c.dur;
+ const move=m=>{
+  const v=(m.clientX-x)/px;
+  const marks=cfg.magnet===false?[]:[0,t,...clips.filter(o=>o!=c).flatMap(o=>[o.start,o.start+o.dur])];
+  // 10px以内で一番近い位置との差
+  const snap=(...edges)=>marks.flatMap(a=>edges.map(b=>a-b)).filter(n=>Math.abs(n)<10/px).sort((a,b)=>Math.abs(a)-Math.abs(b))[0]||0;
+  if(resize){c.dur=Math.max(.2,d+v+snap(s+d+v));if(c.type=='video')c.dur=Math.min(c.dur,c.el.duration-c.offset)}
+  else c.start=Math.max(0,s+v+snap(s+v,s+v+d));
+  draw();
+ };
+ const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);show();save()};
+ addEventListener('pointermove',move);addEventListener('pointerup',up);draw();
+}
+const prevOf=b=>clips.find(a=>a!=b&&media(a)&&!a.pip&&Math.abs(a.start+a.dur-b.start)<.05);
+function openTr(b){
+ stop();const d=$('dlg');
+ d.innerHTML=`<form method="dialog"><h3>切り替えアニメーション</h3><label>種類 <select id="trt"><option value="">なし</option><option value="cross">クロスフェード</option><option value="black">黒フェード</option><option value="white">白フェード</option><option value="wipe">ワイプ</option><option value="slide">スライド</option></select></label><label>長さ（秒） <input id="trd" type="number" min="0.2" max="3" step="0.1"></label><button>決定</button></form>`;
+ $('trt').value=b.tr||'';$('trd').value=b.trd||1;
+ d.onclose=()=>{b.tr=$('trt').value;b.trd=Math.min(3,Math.max(.2,+$('trd').value||1));t=Math.max(0,b.start-b.trd/2);draw();save()};
+ d.showModal();
+}
+function unlink(c){
+ stop();c.id||=String(Math.random());
+ clips.push({type:'voice',from:c.id,name:'🔓 '+c.text,file:c.file,buf:c.buf,start:c.start,dur:c.buf.duration,offset:0,vol:c.vol});
+ c.nv=true;delete c.buf;delete c.file;
+}
+function show(){
+ draw();const c=sel,p=$('props');
+ p.replaceChildren();
+ if(!c){p.textContent='タイムラインのクリップを選ぶと、ここで編集できます。';return}
+ let box=p;
+ const section=n=>{box=document.createElement('details');box.open=true;box.innerHTML=`<summary>${n}</summary>`;p.append(box)};
+ const RANGE={speed:[.5,2],size:[10,300],x:[0,100],y:[0,100],box:[0,1],scale:[5,200],vol:[0,2],fade:[0,10],fi:[0,5],fo:[0,5]};
+ const field=(label,prop,kind='number',opts)=>{
+  const l=document.createElement('label'),i=document.createElement(kind=='select'?'select':kind=='textarea'?'textarea':'input');
+  if(kind=='select')opts.forEach(o=>i.add(Array.isArray(o)?new Option(...o):new Option(o||'なし',o)));
+  else if(kind!='textarea'){i.type=kind;i.step='any'}
+  if(kind=='checkbox'){i.checked=!!c[prop];i.style.width='auto'}else i.value=kind=='number'?+(c[prop]||0).toFixed(2):c[prop];
+  i.onchange=()=>{stop();c[prop]=kind=='checkbox'?i.checked:kind=='number'?Math.max(0,+i.value):i.value;if(prop=='size')c.size=Math.max(10,c.size);if(['text','char','style','speed'].includes(prop))c.key='changed';draw();save();if(prop=='char')show()};
+  l.append(label,i);box.append(l);
+  if(kind=='number'&&RANGE[prop]){const r=document.createElement('input');r.type='range';[r.min,r.max]=RANGE[prop];r.step=prop=='box'||prop=='vol'?.05:.5;r.value=c[prop]||0;r.oninput=()=>{c[prop]=+r.value;i.value=r.value};r.onchange=()=>{if(prop=='speed')c.key='changed';save()};i.before(r)}
+ };
+ const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;box.append(b,' ')};
+ if(c.type=='sub'){
+  section('セリフ');field('字幕テキスト','text','textarea');field('話すキャラクター','char','select',['',...cfg.chars.map(x=>x[0])]);
+  const st=speakers.find(a=>a.name==c.char)?.styles;
+  if(st){c.style=styleId(c);field('スタイル','style','select',st.map(a=>[a.name,a.id]))}
+  c.speed??=1;field('話す速さ','speed');
+  section('字幕の見た目');c.deco||='fukuro';field('字幕の種類','deco','select',DECOS);field('フォント','font','select',FONTS);field('文字サイズ','size');field('横位置（%）','x');field('縦位置（%）','y');field('文字色','color','color');if(!c.char){c.edge||='#0a3157';field('周り・枠の色','edge','color')}field('枠の濃さ（0〜1）','box');
+  const sl=document.createElement('select');sl.add(new Option('プリセットを適用…',''));presets.forEach((x,i)=>sl.add(new Option(x.name,i)));
+  sl.onchange=()=>{Object.assign(c,presets[sl.value].style);show();save()};section('プリセット');box.append(sl);
+  const nm=document.createElement('input');nm.placeholder='新しいプリセット名';box.append(nm);
+  button('この見た目を保存',()=>{const name=nm.value.trim();if(!name)return say('プリセット名を入力してください');presets=presets.filter(x=>x.name!=name);presets.push({name,style:Object.fromEntries(STYLE.map(k=>[k,c[k]]))});save();show()});
+  button('この見た目を全字幕に適用',()=>{clips.filter(x=>x.type=='sub').forEach(x=>STYLE.filter(k=>k!='char').forEach(k=>x[k]=c[k]));draw();save()});
+ }
+ if(c.type=='sub'&&c.buf&&!c.nv)button('読み上げの紐付けを解除',()=>{unlink(c);show();save()});
+ if(c.type=='sub'&&c.nv)button('読み上げを紐付け直す（再生成）',()=>{clips=clips.filter(x=>!(x.type=='voice'&&x.from===c.id));c.nv=false;show();save()});
+ section('タイミング');field('開始（秒）','start');field('長さ（秒）','dur');
+ if(media(c)){section('映像・画像');field('PiP（小窓）にする','pip','checkbox');field('横位置（%）','x');field('縦位置（%）','y');field('大きさ（%）','scale')}
+ section('音声と効果');if(c.type!='image')field('音量（1が標準）','vol');
+ if(c.type=='bgm')field('終わりのフェードアウト（秒）','fade');else if(c.type!='voice'&&c.type!='se'){field('フェードイン（秒）','fi');field('フェードアウト（秒）','fo')}
+}
+function play(){
+ if(t>=end())t=0;
+ ac.resume();playing=true;t0=ac.currentTime-t;$('play').textContent='停止';
+ for(const c of clips){
+  if(!c.buf)continue;
+  const stopAt=c.start+(c.type=='sub'?c.buf.duration:c.dur);if(stopAt<=t)continue;
+  const n=ac.createBufferSource(),v=ac.createGain(),at=Math.max(0,c.start-t),skip=Math.max(0,t-c.start);
+  n.buffer=c.buf;n.loop=c.type=='bgm';v.gain.value=c.vol;
+  if(c.fade){const f=Math.max(c.start,stopAt-c.fade);v.gain.setValueAtTime(c.vol*Math.min(1,(stopAt-Math.max(t,f))/c.fade),t0+Math.max(t,f));v.gain.linearRampToValueAtTime(0,t0+stopAt)}
+  n.connect(v).connect(master);
+  n.start(ac.currentTime+at,((c.offset||0)+skip)%c.buf.duration);n.stop(t0+stopAt);nodes.push(n);
+ }
+}
+function stop(){
+ playing=false;$('play').textContent='再生';
+ nodes.forEach(n=>n.stop());nodes=[];
+ clips.forEach(c=>c.type=='video'&&c.el.pause());
+ if(recorder){recorder.stop();recorder=null}
+}
+function frame(){
+ if(playing){t=ac.currentTime-t0;if(t>=end()){t=end();stop()}}
+ g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+ const on=c=>t>=c.start&&t<c.start+c.dur;
+ const alpha=c=>Math.max(0,Math.min(1,c.fi?(t-c.start)/c.fi:1,c.fo?(c.start+c.dur-t)/c.fo:1));
+ const act=clips.filter(c=>media(c)&&on(c)),main=act.filter(c=>!c.pip).pop();
+ const tr=main?.tr,d=main?.trd||1,p=tr?(t-main.start)/d:1,prev=tr&&prevOf(main);
+ const under=prev&&p<1&&(tr=='cross'||tr=='slide'||tr=='wipe')&&prev.el!=main.el?prev:null;
+ const vis=[under,main,...act.filter(c=>c.pip)].filter(Boolean);
+ clips.forEach(c=>{c.rect=null;if(c.type=='video'&&!vis.some(v=>v.el==c.el))c.el.pause()});
+ for(const v of vis){
+  const e=v.el;
+  if(v.type=='video'){
+   const old=v==under,want=v.offset+(old?v.dur-.05:t-v.start);e.volume=old?0:Math.min(1,v.vol*alpha(v));
+   if(old)e.pause();
+   if(Math.abs(e.currentTime-want)>(playing&&!old?.3:.05)&&!e.seeking)e.currentTime=want;
+   if(!old&&playing&&e.paused)e.play();
+  }
+  const mw=e.videoWidth||e.width,mh=e.videoHeight||e.height,r=Math.min(W/mw,H/mh)*v.scale/100,w=mw*r,h=mh*r;
+  v.rect=[v.x*W/100-w/2,v.y*H/100-h/2,w,h];g.save();g.globalAlpha=v==under?1:alpha(v);
+  if(under&&tr=='slide'&&!v.pip)g.translate(v==under?-p*W:(1-p)*W,0);
+  if(under&&v==main){
+   if(tr=='cross')g.globalAlpha*=p;
+   if(tr=='wipe'){g.beginPath();g.rect(0,0,p*W,H);g.clip()}
+  }
+  g.drawImage(e,...v.rect);g.restore();
+  // 黒・白フェードは切り替え点の前後で色を重ねる（PiPより下）
+  if(v==main)for(const b of clips.filter(c=>media(c)&&!c.pip&&(c.tr=='black'||c.tr=='white'))){
+   const k=1-Math.abs(t-b.start)/((b.trd||1)/2);
+   if(k>0&&prevOf(b)){g.globalAlpha=k;g.fillStyle=b.tr=='black'?'#000':'#fff';g.fillRect(0,0,W,H)}
+  }
+ }
+ g.textAlign='center';g.lineJoin='round';
+ clips.filter(c=>c.type=='sub'&&on(c)).forEach(c=>{
+  g.font=`bold ${c.size}px ${c.font=='serif'||c.font=='sans-serif'?c.font:`"${c.font}"`}`;
+  const lines=[''];
+  for(const ch of c.text){if(ch=='\n'||g.measureText(lines.at(-1)+ch).width>W-80-c.size)lines.push('');if(ch!='\n')lines[lines.length-1]+=ch}
+  const lh=c.size*1.3,w=Math.max(...lines.map(l=>g.measureText(l).width))+c.size,h=lines.length*lh+c.size*.3;
+  const x=c.x*W/100,y=c.y*H/100-h,cc=cfg.chars.find(a=>a[0]==c.char)?.[1]||c.edge||'#0a3157',deco=c.deco||'fukuro';
+  c.rect=[x-w/2,y,w,h];
+  const each=fn=>lines.forEach((l,i)=>fn(l,x,y+c.size*1.1+i*lh));
+  const edge=(color,width)=>{g.strokeStyle=color;g.lineWidth=c.size*width;each((...a)=>g.strokeText(...a))};
+  g.save();
+  if(deco=='box'){g.globalAlpha=alpha(c)*Math.min(1,c.box);g.fillStyle=cc;g.beginPath();g.roundRect(...c.rect,16);g.fill()}
+  g.globalAlpha=alpha(c);
+  if(deco=='fukuro')edge(cc,.38);
+  if(deco=='double'){edge('#fff',.46);edge(cc,.28)}
+  if(deco=='box'||deco=='fuchi')edge('#000',.16);
+  if(deco=='shadow'){g.shadowColor='#000c';g.shadowOffsetX=g.shadowOffsetY=c.size*.1}
+  if(deco=='neon'){g.shadowColor=cc;g.shadowBlur=c.size*.45}
+  g.fillStyle=c.color;each((...a)=>g.fillText(...a));
+  if(deco=='neon')each((...a)=>g.fillText(...a));
+  g.restore();
+ });
+ if(sel?.rect&&(sel.type=='sub'||sel.pip)&&!playing&&!recorder){
+  const [x,y,w,h]=sel.rect;g.save();g.globalAlpha=1;g.strokeStyle='#3b9cff';g.lineWidth=3;g.strokeRect(x,y,w,h);g.fillStyle='#fff';
+  for(const [a,b] of corners(sel)){g.fillRect(a-10,b-10,20,20);g.strokeRect(a-10,b-10,20,20)}g.restore();
+ }
+ $('head').style.left=LAB+t*px+'px';$('time').textContent=`${t.toFixed(1)} / ${end().toFixed(1)}秒`;
+ requestAnimationFrame(frame);
+}
+const corners=c=>{const [x,y,w,h]=c.rect;return [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]};
+function point(e){
+ const b=cv.getBoundingClientRect(),k=Math.min(b.width/W,b.height/H);
+ const mx=(e.clientX-b.left-(b.width-W*k)/2)/k,my=(e.clientY-b.top-(b.height-H*k)/2)/k;
+ const list=[...clips.filter(x=>x.pip&&x.rect),...clips.filter(x=>x.type=='sub'&&x.rect)].reverse();
+ const near=c=>corners(c).some(([x,y])=>Math.hypot(x-mx,y-my)<16/k);
+ const corner=(list.includes(sel)&&near(sel)?sel:null)||list.find(near);
+ const hit=c=>mx>=c.rect[0]&&mx<=c.rect[0]+c.rect[2]&&my>=c.rect[1]&&my<=c.rect[1]+c.rect[3];
+ return {k,mx,my,corner,c:corner||list.find(hit)};
+}
+cv.onpointermove=e=>{const p=point(e);cv.style.cursor=p.corner?'nwse-resize':p.c?'move':''};
+cv.onpointerdown=e=>{
+ const {k,mx,my,corner,c}=point(e);if(!c)return;
+ stop();sel=c;const sx=c.x,sy=c.y,s0=c.type=='sub'?c.size:c.scale;
+ const cx=c.rect[0]+c.rect[2]/2,cy=c.rect[1]+c.rect[3]/2,d0=Math.hypot(mx-cx,my-cy)||1;
+ const move=m=>{
+  if(corner){
+   const f=Math.hypot(mx+(m.clientX-e.clientX)/k-cx,my+(m.clientY-e.clientY)/k-cy)/d0;
+   if(c.type=='sub')c.size=Math.round(Math.min(300,Math.max(10,s0*f)));else c.scale=Math.round(Math.min(200,Math.max(5,s0*f)));
+  }else{c.x=sx+(m.clientX-e.clientX)/k/W*100;c.y=sy+(m.clientY-e.clientY)/k/H*100}
+ };
+ const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);show();save()};
+ addEventListener('pointermove',move);addEventListener('pointerup',up);
+};
+
+$('fv').onchange=async e=>{
+ const files=[...e.target.files],pip=!!e.target.dataset.pip;e.target.value='';delete e.target.dataset.pip;
+ for(const file of files){
+  const type=file.type.startsWith('video')?'video':'image';
+  try{const el=await loadEl(file,type);
+   const start=pip?t:Math.max(0,...clips.filter(c=>media(c)&&!c.pip).map(c=>c.start+c.dur));
+   clips.push({type,name:file.name,file,el,start,dur:type=='video'?el.duration:5,offset:0,vol:1,pip,x:pip?75:50,y:pip?28:50,scale:pip?35:100,fi:0,fo:0});draw();
+  }catch(x){say('読み込めません: '+file.name)}
+ }
+};
+$('fse').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';
+ for(const file of files){
+  try{const buf=await dec(file);clips.push({type:'se',name:file.name,file,buf,start:t,dur:buf.duration,offset:0,vol:1});draw()}
+  catch(x){say('読み込めません: '+file.name)}
+ }
+};
+$('fa').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const buf=await ac.decodeAudioData(await f.arrayBuffer());
+  clips.push({type:'bgm',name:f.name,file:f,buf,start:0,dur:end()||buf.duration,offset:0,vol:.2,fade:2});draw();
+ }catch(x){say('この音声ファイルは読み込めません')}
+};
+$('add').onclick=()=>{
+ let s=Math.max(t,...subsInOrder().map(c=>c.start+c.dur));
+ for(const text of $('script').value.split('\n').filter(x=>x.trim())){const m=text.match(/^(.+?)[：:,、](.+)$/),hit=m&&cfg.chars.some(a=>a[0]==m[1]);clips.push({...subDef(),text:hit?m[2]:text,char:hit?m[1]:$('who').value,start:s});s+=3}
+ $('script').value='';draw();save();
+};
+$('copy').onclick=async()=>{
+ const list=subsInOrder(),text=list.map(c=>(cfg.names&&c.char?c.char+',':'')+c.text.replace(/\s*\n\s*/g,'')).join('\n');
+ if(!list.length)return say('コピーする字幕がありません');
+ try{await navigator.clipboard.writeText(text)}
+ catch(e){const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return say('コピーできませんでした')}
+ say(list.length+'件の字幕をコピーしました');
+};
+// ファイル名先頭の番号 N を、時間順でN番目の字幕に割り当てる
+$('fw').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';stop();
+ const list=subsInOrder(),used=new Set(),bad=[];
+ if(!list.length)return say('先に字幕を追加してください');
+ say('音声を読み込み中…');
+ for(const f of files){
+  const n=parseInt(f.name,10),c=list[n-1];
+  if(!c||used.has(n)){bad.push(f.name);continue}
+  try{c.buf=await ac.decodeAudioData(await f.arrayBuffer());c.said=c.text;c.file=f;c.key='';c.char=cfg.chars.find(a=>f.name.normalize().includes(a[0]))?.[0]??c.char;c.dur=c.buf.duration+.2;used.add(n)}
+  catch(x){bad.push(f.name)}
+ }
+ if(used.size)pack(list);
+ show();save();
+ const none=list.filter(c=>!c.buf).length;
+ say(`${used.size}件を配置しました`+(none?`／音声のない字幕 ${none}件`:'')+(bad.length?`／割り当てできないファイル: ${bad.join('、')}`:''));
+};
+function pack(list){
+ list=[...list].sort((a,b)=>a.start-b.start);
+ list.forEach((c,i)=>{if(i)c.start=list[i-1].start+list[i-1].dur});draw();
+}
+$('pack').onclick=()=>{stop();pack(clips.filter(c=>c.type=='sub'));save()};
+$('play').onclick=()=>playing?stop():play();
+$('top').onclick=()=>{stop();t=0};
+$('del').onclick=()=>{stop();clips=clips.filter(c=>c!=sel);sel=null;show();save()};
+$('split').onclick=()=>{
+ const c=sel;if(!c||c.type=='sub'||t<=c.start||t>=c.start+c.dur)return say('映像かBGMを選び、分割位置に再生位置を合わせてください');
+ stop();const a=t-c.start;clips.push({...c,start:t,dur:c.dur-a,offset:c.offset+a,fi:0,tr:''});c.dur=a;c.fo=0;if(c.fade)c.fade=0;draw();
+};
+$('zoom').oninput=e=>{px=+e.target.value;draw()};
+$('head').onpointerdown=$('ruler').onpointerdown=e=>{
+ e.preventDefault();const was=playing;stop();
+ const move=m=>t=Math.min(Math.max(end(),30),Math.max(0,(m.clientX-$('in').getBoundingClientRect().left-LAB)/px));
+ const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(was)play()};
+ move(e);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+};
+// ショートカット：[id, 表示名, 標準キー, 処理]　ModはWindowsのCtrl／Macの⌘
+const move=d=>{stop();t=Math.max(0,t+d)},zoomBy=d=>{px=Math.min(200,Math.max(10,px+d));$('zoom').value=px;draw()};
+let clipboard=null,hist=[],redo=[],amend=false,held=false;
+const sig=l=>JSON.stringify(l.map(plain));
+function record(){
+ const top=hist.at(-1);
+ if(top&&sig(top)==sig(clips))return;
+ const now=clips.map(c=>({...c}));
+ if(amend&&top)hist[hist.length-1]=now;else{hist.push(now);redo=[];if(hist.length>80)hist.shift()}
+ amend=false;
+}
+function travel(back){
+ record();
+ if(back){if(hist.length<2)return;redo.push(hist.pop())}else{if(!redo.length)return;hist.push(redo.pop())}
+ stop();clips=hist.at(-1).map(c=>({...c}));sel=null;show();save();
+}
+addEventListener('pointerdown',()=>held=true,true);addEventListener('pointerup',()=>held=false,true);
+setInterval(()=>{if(!held)record()},300);
+const copyClip=()=>{if(sel){clipboard={...sel};say('クリップをコピーしました')}};
+function paste(src=clipboard,at=t){
+ if(!src)return;stop();const c={...src,start:at};delete c.id;delete c.from;if(c.type=='voice')c.name=src.name;
+ clips.push(c);sel=c;show();save();
+}
+const ACTIONS=[['play','再生／停止','Space',()=>$('play').click()],['del','削除','Delete',()=>$('del').click()],['split','再生位置で分割','Mod+B',()=>$('split').click()],
+['undo','元に戻す','Mod+Z',()=>travel(true)],['redo','やり直す','Mod+Shift+Z',()=>travel(false)],['copy','クリップをコピー','Mod+C',copyClip],['paste','再生位置に貼り付け','Mod+V',()=>paste()],
+['dup','クリップを複製','Mod+D',()=>sel&&paste(sel,sel.start+sel.dur)],['prevf','1コマ戻る','ArrowLeft',()=>move(-1/30)],['nextf','1コマ進む','ArrowRight',()=>move(1/30)],
+['prev','1秒戻る','Shift+ArrowLeft',()=>move(-1)],['next','1秒進む','Shift+ArrowRight',()=>move(1)],['home','先頭へ','Home',()=>$('top').click()],['end','末尾へ','End',()=>{stop();t=end()}],
+['zin','タイムライン拡大','Mod+Equal',()=>zoomBy(20)],['zout','タイムライン縮小','Mod+Minus',()=>zoomBy(-20)],['snap','マグネット切り替え','N',()=>{cfg.magnet=cfg.magnet===false;save();say('マグネット: '+(cfg.magnet?'オン':'オフ'))}],
+['sub','字幕を追加','T',()=>openPresets()],['save','プロジェクトを保存','Mod+S',()=>$('psave').click()],['open','プロジェクトを開く','Mod+O',()=>$('popen').click()],['export','動画を書き出す','Mod+E',()=>$('exp').click()]];
+const defaults=()=>Object.fromEntries(ACTIONS.map(a=>[a[0],a[2]]));
+let keys=defaults(),capture=null;
+try{Object.assign(keys,JSON.parse(localStorage.getItem('keys')))}catch(e){}
+const saveKeys=()=>{try{localStorage.setItem('keys',JSON.stringify(keys))}catch(e){}};
+let os=/Mac|iPhone|iPad/.test(navigator.platform)?'mac':'win';
+try{os=localStorage.getItem('os')||os}catch(e){}
+// 保存上は Mod のまま、OSに合わせて表示と判定を切り替える（設定ファイルは両OSで共通）
+const label=k=>k.replace('Mod+',os=='mac'?'⌘ Cmd+':'Ctrl+').replace('Alt+',os=='mac'?'⌥ Option+':'Alt+');
+const combo=e=>((os=='mac'?e.ctrlKey:e.metaKey)?'Other+':'')+((os=='mac'?e.metaKey:e.ctrlKey)?'Mod+':'')+(e.altKey?'Alt+':'')+(e.shiftKey?'Shift+':'')+e.code.replace(/^(Key|Digit)/,'');
+onkeydown=e=>{
+ if(/^(Shift|Control|Alt|Meta)/.test(e.code))return;
+ if(capture){e.preventDefault();if(e.code!='Escape'){const k=combo(e);for(const id in keys)if(keys[id]==k)keys[id]='';keys[capture]=k;saveKeys()}capture=null;openKeys();return}
+ if($('dlg').open||$('start').open||e.isComposing)return;
+ let k=combo(e);if(k=='Backspace'&&keys.del=='Delete')k='Delete';
+ const a=ACTIONS.find(x=>keys[x[0]]==k);if(!a)return;
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&a[0]!='save')return;
+ if(e.target.tagName=='BUTTON'&&k=='Space')return;
+ e.preventDefault();a[3]();
+};
+function openKeys(){
+ const d=$('dlg');
+ d.innerHTML='<form method="dialog"><h3>キーボードショートカット</h3><p>変更したいキーを押してから、新しいキーを入力します（Escで取り消し）。</p><label>使用するOS <select id="kos"><option value="mac">Mac（⌘ Cmd）</option><option value="win">Windows・Linux（Ctrl）</option></select></label><div id="klist"></div><p><button type="button" id="kout">書き出し</button> <label>読み込み <input type="file" id="kin" accept=".json"></label> <button type="button" id="kreset">標準に戻す</button></p><button>閉じる</button></form>';
+ $('klist').replaceChildren(...ACTIONS.map(([id,name])=>{
+  const l=document.createElement('label'),b=document.createElement('button');b.type='button';b.textContent=capture==id?'キーを入力…':label(keys[id]||'未設定');
+  b.onclick=()=>{capture=id;openKeys()};l.append(name+'　',b);return l;
+ }));
+ $('kos').value=os;$('kos').onchange=e=>{os=e.target.value;try{localStorage.setItem('os',os)}catch(x){}openKeys()};
+ $('kout').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(keys,null,1)],{type:'application/json'}));a.download='shortcuts.json';a.click()};
+ $('kin').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());ACTIONS.forEach(([id])=>{if(typeof o[id]=='string')keys[id]=o[id]});saveKeys();openKeys()}catch(x){say('設定ファイルを読み込めません')}};
+ $('kreset').onclick=()=>{keys=defaults();saveKeys();openKeys()};
+ d.onclose=()=>capture=null;if(!d.open)d.showModal();
+}
+// 単色・グラデーション・空白クリップ
+function openFill(pip){
+ stop();const d=$('dlg');
+ d.innerHTML=`<form method="dialog"><h3>${pip?'PiP':'映像'}に追加</h3><label>種類 <select id="fk"><option value="color">単色</option><option value="grad">グラデーション</option><option value="blank">空白（透明）</option></select></label><label>色 <input type="color" id="c1" value="#00ff00"> 2色目 <input type="color" id="c2" value="#000000"></label><label>長さ（秒） <input type="number" id="fd" value="5" min="0.2" step="0.1"></label><button value="ok">追加</button> <button value="">キャンセル</button></form>`;
+ d.returnValue='';
+ d.onclose=async()=>{
+  if(d.returnValue!='ok')return;
+  const kind=$('fk').value,cn=document.createElement('canvas'),x=cn.getContext('2d');cn.width=W;cn.height=H;
+  if(kind!='blank'){let f=$('c1').value;if(kind=='grad'){f=x.createLinearGradient(0,0,0,H);f.addColorStop(0,$('c1').value);f.addColorStop(1,$('c2').value)}x.fillStyle=f;x.fillRect(0,0,W,H)}
+  const name={color:'単色',grad:'グラデーション',blank:'空白'}[kind],dur=Math.max(.2,+$('fd').value||5);
+  const file=new File([await new Promise(r=>cn.toBlob(r))],name+'.png',{type:'image/png'}),el=await loadEl(file,'image');
+  const start=pip?t:Math.max(0,...clips.filter(c=>media(c)&&!c.pip).map(c=>c.start+c.dur));
+  clips.push({type:'image',name,file,el,start,dur,offset:0,vol:1,pip,x:pip?75:50,y:pip?28:50,scale:pip?35:100,fi:0,fo:0});draw();
+ };
+ d.showModal();
+}
+$('exp').onclick=async()=>{
+ if(!end())return say('先に素材か字幕を追加してください');
+ stop();sel=null;sync();await queue;
+ if(clips.some(needs))return say('音声が未生成の字幕があります。VOICEVOXに接続するか、キャラを「なし」にしてください');
+ const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const stream=new MediaStream([...cv.captureStream(30).getTracks(),...rec.stream.getTracks()]);
+ const data=[],r=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6});
+ r.ondataavailable=e=>data.push(e.data);
+ r.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(data,{type}));a.download='movie.'+(type.includes('mp4')?'mp4':'webm');a.click();say('書き出しました')};
+ t=0;await ac.resume();r.start();play();recorder=r;say('書き出し中です。このタブを表示したままにしてください（停止で中断）');
+};
+$('psave').onclick=()=>{
+ const files=[],ids=new Map();
+ const list=clips.map(c=>{const o=plain(c);if(c.file){if(!ids.has(c.file)){ids.set(c.file,files.length);files.push(c.file)}o.f=ids.get(c.file)}return o});
+ const fonts=[...fontFiles].map(([n,f])=>[n,files.push(f)-1]);
+ const json=new TextEncoder().encode(JSON.stringify({fonts,size:[W,H],clips:list,cfg,presets,files:files.map(f=>({name:f.name,type:f.type,size:f.size}))}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['ZVP1',new Uint32Array([json.length]),json,...files]));a.download='project.zvproj';a.click();say('プロジェクトを保存しました');
+};
+$('popen').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;stop();say('プロジェクトを読み込み中…');
+ try{
+  if(await f.slice(0,4).text()!='ZVP1')throw 0;
+  const n=new DataView(await f.slice(4,8).arrayBuffer()).getUint32(0,true),d=JSON.parse(await f.slice(8,8+n).text());
+  let o=8+n;const files=d.files.map(m=>new File([f.slice(o,o+=m.size)],m.name,{type:m.type}));
+  const list=[];
+  for(const [name,i] of d.fonts||[]){await addFont(name,files[i]);fontDb(s=>s.put(files[i],name))}
+  for(const {f:i,...c} of d.clips){
+   if(i!=null){c.file=files[i];if(media(c))c.el=await loadEl(c.file,c.type);else c.buf=await dec(c.file)}
+   list.push(c);
+  }
+  clips=list;hist=[];redo=[];cfg=d.cfg;presets=d.presets;sel=null;t=0;setSize(...(d.size||[1280,720]));theme();fillWho();$('start').close();show();save();say('プロジェクトを読み込みました');
+ }catch(x){say('このファイルは開けません。.zvproj ファイルを選んでください')}
+};
+$('cog').onclick=()=>{
+ const d=$('dlg');
+ d.innerHTML=`<form method="dialog"><label>テーマ <select id="sth"><option value="dark">ダーク</option><option value="light">ライト</option></select></label>
+<label>標準フォント <select id="sfo">${FONTS.map(f=>`<option>${f}</option>`).join('')}</select></label>
+<label>標準の文字サイズ <input id="ssi" type="number" min="10" max="200"></label>
+<label><input id="sna" type="checkbox"> コピー時に「キャラ名,」を付ける</label>
+<label><input id="smg" type="checkbox"> マグネット機能（近くに吸い付く）</label>
+<label>自分のフォントを読み込む <input id="sff" type="file" accept=".ttf,.otf,.woff,.woff2"></label>
+<p><button type="button" id="skey">キーボードショートカット設定</button></p>
+<p>キャラクターと枠の色</p><div id="sch"></div>
+<label>追加するキャラ名 <input id="snew"></label><button>閉じる</button></form>`;
+ $('sth').value=cfg.theme;$('sfo').value=cfg.font;$('ssi').value=cfg.size;$('sna').checked=cfg.names;
+ const chars=()=>$('sch').replaceChildren(...cfg.chars.map(a=>{const l=document.createElement('label'),i=document.createElement('input');i.type='color';i.value=a[1];i.oninput=()=>{a[1]=i.value;save()};l.append(i,' '+a[0]);return l}));
+ chars();
+ $('smg').checked=cfg.magnet!==false;$('smg').onchange=e=>{cfg.magnet=e.target.checked;save()};
+ $('sff').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const name=f.name.replace(/\.[^.]+$/,'').replace(/["'\\]/g,'');
+  try{await addFont(name,f);fontDb(s=>s.put(f,name));$('sfo').add(new Option(name));say('フォントを追加しました: '+name)}catch(x){say('このフォントは読み込めません')}
+ };
+ $('skey').onclick=()=>{d.onclose();openKeys()};
+ $('sth').onchange=e=>{cfg.theme=e.target.value;theme();save()};
+ $('sfo').onchange=e=>{cfg.font=e.target.value;save()};
+ $('ssi').onchange=e=>{cfg.size=+e.target.value||48;save()};
+ $('sna').onchange=e=>{cfg.names=e.target.checked;save()};
+ $('snew').onchange=e=>{const n=e.target.value.trim();if(n&&!cfg.chars.some(a=>a[0]==n)){cfg.chars.push([n,'#888888']);chars();save()}e.target.value=''};
+ d.onclose=()=>{fillWho();show()};d.showModal();
+};
+try{const d=JSON.parse(localStorage.getItem('cfg'));if(d){cfg=d.cfg;presets=d.presets}clips=(JSON.parse(localStorage.getItem('subs'))||[]).map(c=>({...subDef(),...c}))}catch(e){}
+theme();fillWho();
+// 字幕の＋：セリフ・キャラ・プリセットを選んで追加
+function openPresets(){
+ stop();const d=$('dlg');
+ d.innerHTML='<form method="dialog"><h3>文字プリセットを選んで字幕を追加</h3><label>セリフ <textarea id="ptx" rows="2" style="width:100%" placeholder="セリフを入力"></textarea></label><label>キャラ <select id="pch"></select></label><div class="pre" id="pls"></div><button>キャンセル</button></form>';
+ $('ptx').value=$('script').value;$('pch').innerHTML=$('who').innerHTML;$('pch').value=$('who').value;
+ const all=[...DECOS.map(([name,deco])=>({name,style:{deco}})),...presets.map(p=>({name:'★ '+p.name,style:p.style}))];
+ $('pls').replaceChildren(...all.map(({name,style})=>{
+  const b=document.createElement('button'),a=document.createElement('span'),deco=style.deco||'fukuro';
+  b.type='button';a.textContent='字幕Aa';
+  const col=cfg.chars.find(x=>x[0]==$('pch').value)?.[1]||'#0a3157';
+  a.style.color=style.color||'#fff';a.style.fontFamily=style.font||cfg.font;
+  const edge={fukuro:'8px '+col,double:'8px '+col,fuchi:'4px #000',box:'3px #000'}[deco];
+  if(edge)a.style.webkitTextStroke=edge;
+  if(deco=='double')a.style.filter='drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)';
+  if(deco=='box')a.style.background=col;
+  if(deco=='shadow')a.style.textShadow='3px 3px 3px #000';
+  if(deco=='neon')a.style.textShadow=`0 0 10px ${col},0 0 4px ${col}`;
+  b.append(a,name);
+  b.onclick=()=>{
+   const text=$('ptx').value.trim();if(!text){$('ptx').focus();$('ptx').placeholder='先にセリフを入力してください';return}
+   const n=clips.length,{char,...look}=style;
+   $('script').value=text;$('who').value=$('pch').value;$('add').onclick();
+   clips.slice(n).forEach(c=>Object.assign(c,look));sel=clips[n]||sel;d.close();show();persist();
+  };
+  return b;
+ }));
+ $('pch').onchange=()=>{$('script').value=$('ptx').value;$('who').value=$('pch').value;openPresets()};
+ d.onclose=null;if(!d.open)d.showModal();
+}
+function insert(name){
+ if(name=='効果音'){$('fse').click();return}
+ if(name=='字幕'){openPresets();return}
+ if(name=='PiP')$('fv').dataset.pip='1';else delete $('fv').dataset.pip;
+ $({'映像':'fv','PiP':'fv','読み上げ':'fw','BGM':'fa'}[name]).click();
+}
+function setSize(w,h){W=cv.width=w;H=cv.height=h}
+function openStart(first){$('cancel').hidden=first;$('keepl').hidden=!clips.some(c=>c.type=='sub');$('start').showModal()}
+$('start').oncancel=e=>e.preventDefault();
+$('cancel').onclick=()=>$('start').close();
+$('new').onclick=()=>{stop();openStart(false)};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+ const even=id=>Math.round(Math.min(3840,Math.max(128,+$(id).value||1080))/2)*2;
+ setSize(...(b.dataset.s=='custom'?[even('cw'),even('ch')]:b.dataset.s.split(',').map(Number)));
+ clips=$('keep').checked?clips.filter(c=>c.type=='sub'):[];sel=null;t=0;hist=[];redo=[];show();save();$('start').close();
+});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{delete $('fv').dataset.pip;$(b.dataset.c).click()});
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{px=Math.min(200,Math.max(10,px+ +b.dataset.z));$('zoom').value=px;draw()});
+document.addEventListener('click',e=>document.querySelectorAll('nav details').forEach(d=>{if(!d.contains(e.target)||e.target.tagName=='BUTTON')d.open=false}),true);
+$('thm').onclick=()=>{cfg.theme=cfg.theme=='dark'?'light':'dark';theme();save()};
+$('help').onclick=()=>{$('dlg').innerHTML='<form method="dialog"><h3>使い方</h3><ol><li>下の欄にセリフを入力して追加</li><li>VOICEVOXを起動しておくと、読み上げ音声が自動で付きます</li><li>プレビューやタイムラインでドラッグして調整</li><li>書き出し</li></ol><button>閉じる</button></form><p class="notice">VOICEVOXを利用する前に、<b>VOICEVOXのソフトウェア利用規約</b>と、<b>使用する各キャラクターの利用規約</b>を必ず確認してください。<br><a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/</a></p><p>使い方などの公式サイト：<a href="https://sites.google.com/view/koeeditor" target="_blank" rel="noopener">https://sites.google.com/view/koeeditor</a></p>';$('dlg').onclose=null;$('dlg').showModal()};
+$('script').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('add').click()}};
+$('conn').onclick=()=>connect(true);
+fontDb(s=>s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){addFont(c.key,c.value).catch(()=>{});c.continue()}});
+// 1ファイル構成のため、PWAのマニフェストはここで組み立てる
+if(location.protocol.startsWith('http')){
+ const url=location.href.split(/[?#]/)[0],icon=document.querySelector('link[rel=icon]').href;
+ const m={name:'KoeEditor',short_name:'KoeEditor',lang:'ja',start_url:url,scope:new URL('./',url).href,display:'standalone',background_color:'#1e1f23',theme_color:'#2b2c31',icons:['192x192','512x512'].map(sizes=>({src:icon,sizes,type:'image/png'}))};
+ const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.append(l);
+}
+$('kmenu').onclick=openKeys;$('undo').onclick=()=>travel(true);$('redo').onclick=()=>travel(false);
+show();frame();openStart(true);connect();
+</script>
+</html>
